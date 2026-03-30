@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sententia Gamification — Crash Course</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c10;
+    --surface: #13151c;
+    --surface2: #1c1f2a;
+    --border: #2a2d3a;
+    --gold: #e8c06a;
+    --gold2: #f5d898;
+    --teal: #4ecdc4;
+    --coral: #f7825a;
+    --lavender: #9b8bf4;
+    --green: #56cf8d;
+    --text: #e8eaf0;
+    --muted: #7a7f96;
+    --accent: #e8c06a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, #0b0c10 0%, #131624 60%, #0e1420 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(232,192,106,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(232,192,106,0.12);
+    border: 1px solid rgba(232,192,106,0.35);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 58px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .hero h1 span { color: var(--gold); font-style: italic; }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 1px;
+    margin-top: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--coral));
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* NAV */
+  .nav {
+    background: rgba(11,12,16,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: sticky;
+    top: 3px;
+    z-index: 99;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 16px 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+  .nav-num {
+    display: inline-block;
+    background: rgba(232,192,106,0.15);
+    color: var(--gold);
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    font-size: 9px;
+    text-align: center;
+    line-height: 18px;
+    margin-right: 6px;
+  }
+
+  /* MAIN */
+  main { max-width: 860px; margin: 0 auto; padding: 50px 30px 100px; }
+
+  /* SECTION */
+  .section { display: none; animation: fadeIn 0.4s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .section-intro {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid var(--border);
+    max-width: 650px;
+  }
+
+  /* CALLOUT BOX */
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+  .callout.teal { border-left-color: var(--teal); }
+  .callout.coral { border-left-color: var(--coral); }
+  .callout.lavender { border-left-color: var(--lavender); }
+  .callout.green { border-left-color: var(--green); }
+  .callout-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .callout.teal .callout-title { color: var(--teal); }
+  .callout.coral .callout-title { color: var(--coral); }
+  .callout.lavender .callout-title { color: var(--lavender); }
+  .callout.green .callout-title { color: var(--green); }
+
+  /* DEFINITION BOX */
+  .def-box {
+    background: linear-gradient(135deg, rgba(232,192,106,0.06), rgba(232,192,106,0.02));
+    border: 1px solid rgba(232,192,106,0.2);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+  .def-box p {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--gold2);
+    line-height: 1.6;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+  @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(232,192,106,0.3); }
+  .card-icon { font-size: 24px; margin-bottom: 10px; }
+  .card-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .card-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* QUEST STEPS */
+  .quest-step {
+    display: flex;
+    gap: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 22px;
+    margin-bottom: 16px;
+    position: relative;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .quest-step:hover { border-color: var(--gold); background: rgba(232,192,106,0.04); }
+  .quest-step.open { border-color: var(--gold); }
+  .quest-num {
+    flex-shrink: 0;
+    width: 44px; height: 44px;
+    background: rgba(232,192,106,0.12);
+    border: 1px solid rgba(232,192,106,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-top: 2px;
+  }
+  .quest-content { flex: 1; }
+  .quest-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .quest-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .quest-title { font-weight: 600; font-size: 16px; }
+  .quest-chevron { color: var(--muted); font-size: 18px; transition: transform 0.3s; flex-shrink: 0; }
+  .quest-step.open .quest-chevron { transform: rotate(180deg); }
+  .quest-body {
+    display: none;
+    padding-top: 16px;
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .quest-step.open .quest-body { display: block; }
+
+  /* PILL TAGS */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    padding: 4px 12px;
+    color: var(--muted);
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .tag:hover { color: var(--text); border-color: var(--gold); }
+  .tag.gold { background: rgba(232,192,106,0.1); color: var(--gold); border-color: rgba(232,192,106,0.3); }
+  .tag.teal { background: rgba(78,205,196,0.1); color: var(--teal); border-color: rgba(78,205,196,0.3); }
+  .tag.coral { background: rgba(247,130,90,0.1); color: var(--coral); border-color: rgba(247,130,90,0.3); }
+  .tag.lavender { background: rgba(155,139,244,0.1); color: var(--lavender); border-color: rgba(155,139,244,0.3); }
+  .tag.green { background: rgba(86,207,141,0.1); color: var(--green); border-color: rgba(86,207,141,0.3); }
+
+  /* MECHANIC GRID */
+  .mechanic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 16px 0; }
+  .mechanic-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .mechanic-item:hover { border-color: var(--teal); background: rgba(78,205,196,0.05); }
+  .mechanic-item .mi-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .mechanic-item .mi-text { font-size: 12px; line-height: 1.4; }
+  .mechanic-item .mi-name { font-weight: 600; color: var(--text); display: block; }
+  .mechanic-item .mi-desc { color: var(--muted); font-size: 11px; }
+
+  /* DESIRE WHEEL */
+  .desire-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+  .desire-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .desire-item:hover { transform: translateY(-2px); border-color: var(--lavender); }
+  .desire-item .d-emoji { font-size: 28px; margin-bottom: 8px; display: block; }
+  .desire-item .d-name { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .desire-item .d-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  /* COMPARISON TABLE */
+  .compare-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  .compare-table th, .compare-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+  .compare-table th {
+    background: var(--surface);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .compare-table td:first-child { font-weight: 500; }
+
+  /* REISS PROFILE */
+  .reiss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin: 16px 0; }
+  .reiss-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    transition: all 0.2s;
+  }
+  .reiss-item:hover { border-color: var(--lavender); }
+  .reiss-item .r-name { font-weight: 600; font-size: 13px; color: var(--lavender); margin-bottom: 4px; }
+  .reiss-item .r-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  /* ROI FRAMEWORK */
+  .roi-steps { counter-reset: roi; }
+  .roi-step {
+    display: flex;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .roi-step:last-child { border-bottom: none; }
+  .roi-step::before {
+    counter-increment: roi;
+    content: "0" counter(roi);
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold);
+    opacity: 0.4;
+    min-width: 36px;
+    flex-shrink: 0;
+  }
+  .roi-step-title { font-weight: 600; margin-bottom: 4px; }
+  .roi-step-body { font-size: 13px; color: var(--muted); }
+
+  /* LEVEL BADGE */
+  .level-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .level-badge {
+    flex-shrink: 0;
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+  }
+  .level-badge.l1 { background: rgba(78,205,196,0.15); border: 2px solid var(--teal); color: var(--teal); }
+  .level-badge.l2 { background: rgba(155,139,244,0.15); border: 2px solid var(--lavender); color: var(--lavender); }
+  .level-badge.l3 { background: rgba(232,192,106,0.15); border: 2px solid var(--gold); color: var(--gold); }
+
+  h2 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin: 32px 0 16px; }
+  h3 { font-weight: 600; font-size: 15px; margin: 24px 0 10px; color: var(--text); }
+  p { margin-bottom: 14px; color: var(--muted); font-size: 14px; }
+  strong { color: var(--text); font-weight: 600; }
+  ul { list-style: none; padding: 0; margin-bottom: 16px; }
+  ul li {
+    padding: 5px 0 5px 20px;
+    font-size: 14px;
+    color: var(--muted);
+    position: relative;
+  }
+  ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 11px;
+    top: 7px;
+  }
+
+  /* QUIZ */
+  .quiz-wrap { margin: 20px 0; }
+  .quiz-q { font-weight: 600; margin-bottom: 14px; font-size: 15px; color: var(--text); }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    color: var(--text);
+  }
+  .quiz-opt:hover { border-color: var(--gold); background: rgba(232,192,106,0.05); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(86,207,141,0.1); color: var(--green); }
+  .quiz-opt.wrong { border-color: var(--coral); background: rgba(247,130,90,0.1); color: var(--coral); }
+  .quiz-feedback {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: rgba(86,207,141,0.1); color: var(--green); border: 1px solid rgba(86,207,141,0.3); }
+  .quiz-feedback.wrong { background: rgba(247,130,90,0.1); color: var(--coral); border: 1px solid rgba(247,130,90,0.3); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 50px;
+    padding-top: 30px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { border-color: var(--gold); color: var(--gold); }
+  .btn.primary { background: rgba(232,192,106,0.15); border-color: rgba(232,192,106,0.4); color: var(--gold); }
+  .btn.primary:hover { background: rgba(232,192,106,0.25); }
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* SCROLL INDICATOR */
+  .module-complete {
+    display: none;
+    background: linear-gradient(135deg, rgba(86,207,141,0.08), rgba(86,207,141,0.03));
+    border: 1px solid rgba(86,207,141,0.25);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 30px;
+    font-size: 13px;
+    color: var(--green);
+    text-align: center;
+  }
+  .module-complete.show { display: block; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<div class="hero">
+  <div class="hero-badge">📚 Crash Course · Sententia Gamification</div>
+  <h1>Game the <span>System</span></h1>
+  <div class="hero-sub">Everything the Sententia Certification Teaches — Levels 1, 2 & 3</div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="show(0)"><span class="nav-num">0</span>Foundation</button>
+  <button class="nav-btn" onclick="show(1)"><span class="nav-num">1</span>Quest 1: Objectives</button>
+  <button class="nav-btn" onclick="show(2)"><span class="nav-num">2</span>Quest 2: Players</button>
+  <button class="nav-btn" onclick="show(3)"><span class="nav-num">3</span>Quest 3: Story</button>
+  <button class="nav-btn" onclick="show(4)"><span class="nav-num">4</span>Quest 4: Mechanics</button>
+  <button class="nav-btn" onclick="show(5)"><span class="nav-num">5</span>Quest 5: Design</button>
+  <button class="nav-btn" onclick="show(6)"><span class="nav-num">6</span>Level 2: Psychology</button>
+  <button class="nav-btn" onclick="show(7)"><span class="nav-num">7</span>Level 3: ROI & Deploy</button>
+  <button class="nav-btn" onclick="show(8)"><span class="nav-num">★</span>Quiz</button>
+</nav>
+
+<main>
+
+<!-- ============================== SECTION 0: FOUNDATION ============================== -->
+<div class="section active" id="s0">
+  <div class="section-label">Module 0 · Foundation</div>
+  <h1 class="section-title">What is <em style="color:var(--gold)">Gamification</em>?</h1>
+  <p class="section-intro">Before anything else, Sententia teaches you to nail the definition — and the critical distinction between gamification and games. Everything else in the course builds on this.</p>
+
+  <div class="def-box">
+    <p>"Gamification is <strong>motivational design</strong> — the use of game elements and game mechanics in a non-game context to increase user engagement and enjoyment."</p>
+  </div>
+
+  <p>Think of it as borrowing the <em>techniques</em> that make games addictively engaging — stories, challenges, rewards, levels — and applying them to learning, training, HR, or any adult education context. <strong>No coding required. No special tools needed.</strong></p>
+
+  <h2>Games vs. Gamification</h2>
+  <p>This is Sententia's first and most important distinction. Many L&D pros conflate the two — and that leads to bad design.</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Games</th><th>Gamification</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>The game IS the primary experience</td><td>Game elements enhance a non-game experience</td></tr>
+      <tr><td>Winning/losing is the point</td><td>Behaviour change is the point</td></tr>
+      <tr><td>Rules are the core structure</td><td>Learning objectives are the core structure</td></tr>
+      <tr><td>Players choose to play</td><td>Learners may be required to participate</td></tr>
+      <tr><td>Fun is intrinsic to the activity</td><td>Fun is a design layer added to the activity</td></tr>
+      <tr><td>E.g. Minecraft, Dungeons & Dragons</td><td>E.g. a points-based compliance training</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout teal">
+    <div class="callout-title">📌 Key Insight</div>
+    Both can coexist. <strong>Game-based learning</strong> means using an actual game to teach. <strong>Gamification</strong> means adding game mechanics to your existing training. Sententia teaches both — but the certification framework focuses on gamification.
+  </div>
+
+  <h2>Why Does It Work?</h2>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <div class="card-title">Behavioural Science</div>
+      <div class="card-body">Game mechanics trigger dopamine loops, progress effects, and social comparison — proven psychological drivers of sustained behaviour.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Clear Goal-Setting</div>
+      <div class="card-body">Games always communicate goals instantly. Applying this clarity to learning eliminates confusion about "why am I doing this?"</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔁</div>
+      <div class="card-title">Feedback Loops</div>
+      <div class="card-body">Immediate, continuous feedback — points, badges, progress bars — mirrors how games keep players engaged and motivated.</div>
+    </div>
+  </div>
+
+  <h2>The Sententia Framework: 5 Quests</h2>
+  <p>Sententia's core methodology is called the <strong>"Game the System™"</strong> model — a 5-step, trademarked process for gamifying any adult learning programme. Each step is a "Quest." The rest of this course walks you through all five.</p>
+
+  <div class="callout">
+    <div class="callout-title">🗺️ Your Map</div>
+    <strong>Quest 1:</strong> Define Business Objectives → <strong>Quest 2:</strong> Know Your Players → <strong>Quest 3:</strong> Craft the Story → <strong>Quest 4:</strong> Select Game Mechanics → <strong>Quest 5:</strong> Design the Experience
+  </div>
+
+  <p>Sententia wraps this in adventure metaphors (pirates, explorer guilds) — because the best way to teach gamification is to <em>gamify the training itself</em>. You'll also work in "guilds" (teams) and complete individual "missions."</p>
+
+  <div class="bottom-nav">
+    <button class="btn" disabled>← Previous</button>
+    <button class="btn primary" onclick="show(1)">Quest 1: Objectives →</button>
+  </div>
+</div>
+
+<!-- ============================== SECTION 1: OBJECTIVES ============================== -->
+<div class="section" id="s1">
+  <div class="level-header">
+    <div class="level-badge l1">L1</div>
+    <div>
+      <div class="section-label">Quest 1 · Level 1 Core</div>
+      <h1 class="section-title">Define <em style="color:var(--gold)">Business Objectives</em></h1>
+    </div>
+  </div>
+  <p class="section-intro">Gamification must serve real organisational goals. Before touching a single game mechanic, Sententia requires you to anchor everything to measurable business outcomes. This is what separates good gamification from just "adding points."</p>
+
+  <div class="callout">
+    <div class="callout-title">⚠️ The Most Common Mistake</div>
+    Jumping straight to choosing mechanics (points! badges! leaderboards!) without first asking: <strong>"What behaviour change are we trying to drive, and why does it matter to the organisation?"</strong>
+  </div>
+
+  <h2>Using OKRs in Gamification Design</h2>
+  <p>Sententia borrows the <strong>OKR (Objectives and Key Results)</strong> framework from business strategy to define gamification goals clearly.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Objective (The "What")</div>
+      <div class="card-body">A qualitative, inspiring direction. Should be challenging but achievable. Answers: "What are we trying to accomplish?" <br><br><em style="color:var(--gold); font-size: 12px;">E.g. "Improve employee safety awareness across our warehouse teams."</em></div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Key Results (The "How Much")</div>
+      <div class="card-body">2–5 measurable outcomes that define success. Must be specific and time-bound. Answers: "How will we know we've achieved it?" <br><br><em style="color:var(--gold); font-size: 12px;">E.g. "Reduce safety incidents by 30% in Q1."</em></div>
+    </div>
+  </div>
+
+  <h2>Required Behaviours → Actual Behaviours</h2>
+  <p>A critical Sententia concept: you must be able to <strong>quantitatively measure the gap</strong> between what employees/learners currently do and what you need them to do. This gap becomes the design target for your gamification.</p>
+
+  <div class="callout coral">
+    <div class="callout-title">📐 The Behaviour Gap Formula</div>
+    <strong>Required Behaviours</strong> (what should happen) <em style="color: var(--coral)">minus</em> <strong>Actual Behaviours</strong> (what currently happens) = <strong>The Design Challenge</strong> your gamification must solve.
+  </div>
+
+  <h2>Writing Effective Learning Objectives</h2>
+  <p>Business objectives live at the organisational level. Learning objectives live at the programme level. Both must align. Sententia uses the <strong>Bloom's Taxonomy action verb framework</strong> to write objectives that are observable and measurable.</p>
+
+  <div class="tags">
+    <span class="tag">Remember</span><span class="tag">Understand</span><span class="tag">Apply</span><span class="tag">Analyse</span><span class="tag">Evaluate</span><span class="tag gold">Create ← highest level</span>
+  </div>
+
+  <p>Each learning objective should pass the <strong>"so that" test</strong>: "Learners will [action verb] [content] <em>so that</em> [business result]."</p>
+
+  <div class="callout green">
+    <div class="callout-title">✅ Good vs Bad Objectives</div>
+    <strong>Bad:</strong> "Understand company values." (not measurable, no business link)<br><br>
+    <strong>Good:</strong> "Apply the 5-step safety protocol correctly in simulated warehouse scenarios so that incident rates decrease by 30% in Q1."
+  </div>
+
+  <h2>Connecting to the 5 Human Desires</h2>
+  <p>Even business objectives must connect to human motivation. Sententia identifies <strong>5 core human desires</strong> that all game mechanics tap into:</p>
+
+  <div class="desire-grid">
+    <div class="desire-item"><span class="d-emoji">🏆</span><div class="d-name">Achievement</div><div class="d-desc">Desire to master skills, accomplish goals, earn recognition</div></div>
+    <div class="desire-item"><span class="d-emoji">👑</span><div class="d-name">Status</div><div class="d-desc">Desire for rank, prestige, being seen as expert</div></div>
+    <div class="desire-item"><span class="d-emoji">🎨</span><div class="d-name">Self-Expression</div><div class="d-desc">Desire to customise, personalise, show identity</div></div>
+    <div class="desire-item"><span class="d-emoji">⚔️</span><div class="d-name">Competition</div><div class="d-desc">Desire to compare, beat others, top leaderboards</div></div>
+    <div class="desire-item"><span class="d-emoji">🤝</span><div class="d-name">Altruism</div><div class="d-desc">Desire to help others, contribute to a group cause</div></div>
+  </div>
+
+  <p>Your business objectives should map to at least one of these desires — because that's what will actually motivate learners to engage with your programme.</p>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="show(0)">← Foundation</button>
+    <button class="btn primary" onclick="show(2)">Quest 2: Players →</button>
+  </div>
+</div>
+
+<!-- ============================== SECTION 2: PLAYERS ============================== -->
+<div class="section" id="s2">
+  <div class="level-header">
+    <div class="level-badge l1">L1</div>
+    <div>
+      <div class="section-label">Quest 2 · Level 1 Core</div>
+      <h1 class="section-title">Know Your <em style="color:var(--gold)">Players</em></h1>
+    </div>
+  </div>
+  <p class="section-intro">Sententia's approach is deeply player-centric. Before designing anything, you must intimately understand who your learners are — their motivations, fears, contexts, and play styles. This is where you create Learner Personas and Player Profiles.</p>
+
+  <h2>Learner Personas</h2>
+  <p>A <strong>Learner Persona</strong> (also called a Player Profile) is a semi-fictional representation of your ideal learner, based on research and data. It's NOT about demographics alone — it's about <em>motivations and context</em>.</p>
+
+  <div class="callout">
+    <div class="callout-title">📋 What a Learner Persona Includes</div>
+    <ul>
+      <li>Name & background story (makes it human and memorable)</li>
+      <li>Role and daily work context (when/where do they learn?)</li>
+      <li>Goals and aspirations (what do they WANT?)</li>
+      <li>Pain points and frustrations (what blocks them?)</li>
+      <li>Tech comfort and access (how will they interact with your programme?)</li>
+      <li>Motivational drivers (which of the 5 desires resonates most?)</li>
+      <li>Their "player type" — are they competitors, explorers, achievers, or social players?</li>
+    </ul>
+  </div>
+
+  <h2>Player Types (Bartle's Taxonomy)</h2>
+  <p>Sententia draws on <strong>Bartle's Player Types</strong> — originally developed for video games — as a lens for understanding your learner audience. Different learners respond to very different game mechanics.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">🏅</div>
+      <div class="card-title">Achievers</div>
+      <div class="card-body">Driven by completing goals, earning rewards, and mastering content. Love points, badges, and level progression. Design: Clear milestones, visible progress, completion certificates.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌍</div>
+      <div class="card-title">Explorers</div>
+      <div class="card-body">Curious and intrinsically motivated. Love discovering hidden content, Easter eggs, and branching paths. Design: Unlockable content, narrative surprises, non-linear pathways.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏆</div>
+      <div class="card-title">Competitors (Killers)</div>
+      <div class="card-body">Motivated by comparison and winning. Love leaderboards and peer ranking. Design: Leaderboards, tournaments, time-limited challenges against peers.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💬</div>
+      <div class="card-title">Socialisers</div>
+      <div class="card-body">Motivated by connection, community, and helping others. Love guilds, collaboration, and peer recognition. Design: Team challenges, social feeds, mentoring mechanics.</div>
+    </div>
+  </div>
+
+  <div class="callout teal">
+    <div class="callout-title">💡 Design Principle</div>
+    Most audiences contain a mix of all four types. A well-designed gamified programme includes mechanics that serve each type — so no one is left unmotivated.
+  </div>
+
+  <h2>The Reiss Profile (Level 2 Deep Dive)</h2>
+  <p>At Level 2, Sententia introduces the <strong>Reiss Profile</strong> — a research-based motivational assessment that identifies an individual's top desires from a set of <strong>16 basic motivators</strong>. Every learner takes the assessment, and you use the data to personalise your gamification design.</p>
+
+  <div class="reiss-grid">
+    <div class="reiss-item"><div class="r-name">Power</div><div class="r-desc">Desire to influence others and lead</div></div>
+    <div class="reiss-item"><div class="r-name">Curiosity</div><div class="r-desc">Desire for knowledge and understanding</div></div>
+    <div class="reiss-item"><div class="r-name">Independence</div><div class="r-desc">Desire for self-reliance, freedom</div></div>
+    <div class="reiss-item"><div class="r-name">Status</div><div class="r-desc">Desire for social standing and prestige</div></div>
+    <div class="reiss-item"><div class="r-name">Social Contact</div><div class="r-desc">Desire for peer interaction</div></div>
+    <div class="reiss-item"><div class="r-name">Vengeance</div><div class="r-desc">Desire to compete and prevail</div></div>
+    <div class="reiss-item"><div class="r-name">Honor</div><div class="r-desc">Desire for loyalty, moral code</div></div>
+    <div class="reiss-item"><div class="r-name">Idealism</div><div class="r-desc">Desire for fairness and justice</div></div>
+    <div class="reiss-item"><div class="r-name">Physical Activity</div><div class="r-desc">Desire for exercise and movement</div></div>
+    <div class="reiss-item"><div class="r-name">Romance</div><div class="r-desc">Desire for beauty, sex, aesthetics</div></div>
+    <div class="reiss-item"><div class="r-name">Family</div><div class="r-desc">Desire to care for loved ones</div></div>
+    <div class="reiss-item"><div class="r-name">Order</div><div class="r-desc">Desire for structure and rules</div></div>
+    <div class="reiss-item"><div class="r-name">Eating</div><div class="r-desc">Desire for food, ritual, culture</div></div>
+    <div class="reiss-item"><div class="r-name">Acceptance</div><div class="r-desc">Desire for approval and belonging</div></div>
+    <div class="reiss-item"><div class="r-name">Tranquility</div><div class="r-desc">Desire for safety, calm, low-stress</div></div>
+    <div class="reiss-item"><div class="r-name">Saving</div><div class="r-desc">Desire for collecting and preservation</div></div>
+  </div>
+
+  <p>The Reiss Profile helps you <strong>match specific game mechanics to specific motivational profiles</strong> — for example, learners high in "Status" respond strongly to leaderboards and titles, while those high in "Idealism" respond to team missions and social impact themes.</p>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="show(1)">← Quest 1</button>
+    <button class="btn primary" onclick="show(3)">Quest 3: Story →</button>
+  </div>
+</div>
+
+<!-- ============================== SECTION 3: STORY ============================== -->
+<div class="section" id="s3">
+  <div class="level-header">
+    <div class="level-badge l1">L1</div>
+    <div>
+      <div class="section-label">Quest 3 · Level 1 Core</div>
+      <h1 class="section-title">Craft the <em style="color:var(--gold)">Story</em></h1>
+    </div>
+  </div>
+  <p class="section-intro">This is what separates gamification from just "adding points to training." Story transforms functional content into an emotionally engaging experience. Sententia's approach: every gamified programme needs a "Magic Circle" — a narrative world that players enter.</p>
+
+  <h2>The Magic Circle</h2>
+  <p>Borrowed from game theory, the <strong>Magic Circle</strong> is the psychological boundary players cross when they begin playing — the moment they suspend disbelief and become immersed in the game world. In gamified learning, creating a Magic Circle means:</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">🌊</div>
+      <div class="card-title">Setting</div>
+      <div class="card-body">A world, theme, or context that frames all the learning. Not "Module 1" — but "Your first mission as a rookie detective" or "Day one aboard a pirate ship."</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧑‍🚀</div>
+      <div class="card-title">Character</div>
+      <div class="card-body">Learners have a role or identity to inhabit. This shift from "student" to "character" activates identity-based motivation — they act in line with their new role.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📖</div>
+      <div class="card-title">Conflict / Stakes</div>
+      <div class="card-body">Every good story has tension. The challenge or problem learners must solve creates urgency and meaning. Why does this training matter? The story answers that emotionally.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏁</div>
+      <div class="card-title">Resolution</div>
+      <div class="card-body">A clear endpoint that ties completion to narrative satisfaction. The training doesn't just "end" — learners save the city, win the tournament, complete the heist.</div>
+    </div>
+  </div>
+
+  <h2>Story Elements Sententia Teaches</h2>
+
+  <div class="quest-step" onclick="toggleQuest(this)">
+    <div class="quest-num">→</div>
+    <div class="quest-content">
+      <div class="quest-header">
+        <div><div class="quest-label">Element</div><div class="quest-title">Allegory</div></div>
+        <span class="quest-chevron">⌄</span>
+      </div>
+      <div class="quest-body">
+        Using a symbolic story or metaphor to represent real-world concepts. Example: Sententia itself uses "Pirate Tales" as an allegory for gamification learning — quests, treasure, guilds, and maps all map onto real L&D concepts. Allegory makes abstract ideas concrete and memorable.
+      </div>
+    </div>
+  </div>
+
+  <div class="quest-step" onclick="toggleQuest(this)">
+    <div class="quest-num">→</div>
+    <div class="quest-content">
+      <div class="quest-header">
+        <div><div class="quest-label">Element</div><div class="quest-title">Analogy</div></div>
+        <span class="quest-chevron">⌄</span>
+      </div>
+      <div class="quest-body">
+        Connecting an unfamiliar concept to something the learner already understands. "Think of your gamification design document like a game script — it tells the story, the rules, and the player journey before a single screen is built." Analogies reduce cognitive load.
+      </div>
+    </div>
+  </div>
+
+  <div class="quest-step" onclick="toggleQuest(this)">
+    <div class="quest-num">→</div>
+    <div class="quest-content">
+      <div class="quest-header">
+        <div><div class="quest-label">Element</div><div class="quest-title">Visuals & Aesthetics</div></div>
+        <span class="quest-chevron">⌄</span>
+      </div>
+      <div class="quest-body">
+        Sententia emphasises "stunning graphics coupled with drop-dead aesthetics." Your training's visual design should reinforce the narrative — fonts, colours, icons, and imagery should all feel like they belong in the world you've built. This is UX/UI for L&D.
+      </div>
+    </div>
+  </div>
+
+  <div class="quest-step" onclick="toggleQuest(this)">
+    <div class="quest-num">→</div>
+    <div class="quest-content">
+      <div class="quest-header">
+        <div><div class="quest-label">Element</div><div class="quest-title">Narrative Arc</div></div>
+        <span class="quest-chevron">⌄</span>
+      </div>
+      <div class="quest-body">
+        Even a short training programme needs a beginning (onboarding, world-setting), middle (challenges, progression, rising stakes), and end (completion, reward, resolution). Map your learning modules onto story phases — not just "chapters."
+      </div>
+    </div>
+  </div>
+
+  <h2>Sententia's Own Story: Pirate Tales</h2>
+  <p>The Level 1 programme itself is called <strong>"Pirate Tales: A Learning and Design Adventure."</strong> Level 2 is <strong>"World Explorer."</strong> Level 3 is <strong>"In Search of the Pirate Treasure."</strong> Every element — from the workbook called a "Treasure Map" to working in "guilds" — is part of the story. This is intentional: you learn the power of story by living inside one.</p>
+
+  <div class="callout teal">
+    <div class="callout-title">🏴‍☠️ L1 Output: The Proposal</div>
+    At Level 1, you wrap everything in story by creating a <strong>proposal for a Gamified Corporate Employee Wellness Programme</strong> — including its narrative theme, character framing, and game mechanics selection.
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="show(2)">← Quest 2</button>
+    <button class="btn primary" onclick="show(4)">Quest 4: Mechanics →</button>
+  </div>
+</div>
+
+<!-- ============================== SECTION 4: MECHANICS ============================== -->
+<div class="section" id="s4">
+  <div class="level-header">
+    <div class="level-badge l1">L1</div>
+    <div>
+      <div class="section-label">Quest 4 · Level 1 Core</div>
+      <h1 class="section-title">Select <em style="color:var(--gold)">Game Mechanics</em></h1>
+    </div>
+  </div>
+  <p class="section-intro">This is the toolkit. Sententia provides access to a curated set of 190+ game mechanics — each one a design tool that triggers a specific human desire or behaviour. The art is knowing which to choose, and why.</p>
+
+  <div class="callout coral">
+    <div class="callout-title">⚠️ The Trap</div>
+    Most people who "try gamification" add points and badges and stop there. Sententia teaches you that <strong>points, badges, and leaderboards (PBL)</strong> are just 3 of 190+ available mechanics — and they're often the least effective for intrinsic motivation.
+  </div>
+
+  <h2>Core Mechanics — The Essential 12</h2>
+  <div class="mechanic-grid">
+    <div class="mechanic-item"><span class="mi-icon">⭐</span><div class="mi-text"><span class="mi-name">Points</span><span class="mi-desc">Quantify progress and reward actions</span></div></div>
+    <div class="mechanic-item"><span class="mi-icon">📈</span><div class="mi-text"><span class="mi-name">Levels</span><span class="mi-desc">Mark progression milestones</span></div></div>
+    <div class="mechanic-item"><span class="mi-icon">🥇</span><div class="mi-text"><span class="mi-name">Badges</span><span class="mi-desc">Award identity symbols for achievements</span></div></div>
+    <div class="mechanic-item"><span class="mi-icon">📊</span><div class="mi-text"><span class="mi-name">Leaderboards</span><span class="mi-desc">Enable social comparison and competition</span></div></div>
+    <div class="mechanic-item"><span class="mi-icon">⚔️</span><div class="mi-text"><span class="mi-name">Challenges</span><span class="mi-desc">Defined tasks with clear stakes</span></div></div>
+    <div class="mechanic-item"><span class="mi-icon">🎁</span><div class="mi-text"><span class="mi-name">Rewards</span><span class="mi-desc">Tangible/intangible prizes for completion</span></div></div>
+    <div class="mechanic-item"><span class="mi-icon">🎲</span><div class="mi-text"><span class="mi-name">Chance</span><span class="mi-desc">Random elements that create surprise</span></div></div>
+    <div class="mechanic-item"><span class="mi-icon">🤝</span><div class="mi-text"><span class="mi-name">Collaboration</span><span class="mi-desc">Team missions requiring group action</span></div></div>
+    <div class="mechanic-item"><span class="mi-icon">💎</span><div class="mi-text"><span class="mi-name">Scarcity</span><span class="mi-desc">Limited resources create urgency</span></div></div>
+    <div class="mechanic-item"><span class="mi-icon">🔓</span><div class="mi-text"><span class="mi-name">Unlocks</span><span class="mi-desc">Content revealed upon achieving conditions</span></div></div>
+    <div class="mechanic-item"><span class="mi-icon">⚡</span><div class="mi-text"><span class="mi-name">Boosters</span><span class="mi-desc">Temporary power-ups or multipliers</span></div></div>
+    <div class="mechanic-item"><span class="mi-icon">⏱️</span><div class="mi-text"><span class="mi-name">Timers</span><span class="mi-desc">Deadlines create urgency and focus</span></div></div>
+  </div>
+
+  <h2>Extended Mechanics Library</h2>
+  <p>Beyond the core 12, Sententia's <em>Deliberate Fun</em> card set references <strong>190+ mechanics</strong>. Here's a curated selection across categories:</p>
+
+  <h3>🏗️ Progression Mechanics</h3>
+  <div class="tags">
+    <span class="tag">Skill Trees</span><span class="tag">Experience Points (XP)</span><span class="tag">Progress Bars</span><span class="tag">Mastery Paths</span><span class="tag">Tiers</span><span class="tag">Prestige Levels</span><span class="tag">Milestones</span><span class="tag">Achievement Walls</span>
+  </div>
+
+  <h3>💰 Economy Mechanics</h3>
+  <div class="tags">
+    <span class="tag teal">Virtual Currency</span><span class="tag teal">Marketplace</span><span class="tag teal">Trading</span><span class="tag teal">Resource Management</span><span class="tag teal">Inventory</span><span class="tag teal">Crafting</span><span class="tag teal">Auctions</span>
+  </div>
+
+  <h3>👥 Social Mechanics</h3>
+  <div class="tags">
+    <span class="tag coral">Guilds / Teams</span><span class="tag coral">Gifting</span><span class="tag coral">Peer Recognition</span><span class="tag coral">Social Feed</span><span class="tag coral">Mentoring</span><span class="tag coral">Co-op Challenges</span><span class="tag coral">Voting</span>
+  </div>
+
+  <h3>🎭 Narrative Mechanics</h3>
+  <div class="tags">
+    <span class="tag lavender">Quests</span><span class="tag lavender">Branching Scenarios</span><span class="tag lavender">Easter Eggs</span><span class="tag lavender">Lore / Worldbuilding</span><span class="tag lavender">NPC Characters</span><span class="tag lavender">Story Chapters</span>
+  </div>
+
+  <h3>🎲 Chance & Surprise Mechanics</h3>
+  <div class="tags">
+    <span class="tag green">Loot Boxes</span><span class="tag green">Spin Wheels</span><span class="tag green">Mystery Rewards</span><span class="tag green">Random Events</span><span class="tag green">Wildcard Challenges</span>
+  </div>
+
+  <h2>Mapping Mechanics to Human Desires</h2>
+  <p>Every mechanic you choose should be deliberately linked to one or more of the 5 core human desires. Here's the design matrix:</p>
+
+  <table class="compare-table">
+    <thead><tr><th>Human Desire</th><th>Best Matched Mechanics</th></tr></thead>
+    <tbody>
+      <tr><td>🏆 Achievement</td><td>Badges, Points, Milestones, Skill Trees, Mastery Paths</td></tr>
+      <tr><td>👑 Status</td><td>Leaderboards, Tiers, Titles, Prestige Levels, Hall of Fame</td></tr>
+      <tr><td>🎨 Self-Expression</td><td>Avatars, Customisation, Inventory, Crafting, Profile Badges</td></tr>
+      <tr><td>⚔️ Competition</td><td>Tournaments, Timers, PvP Challenges, Rankings, Seasonal Events</td></tr>
+      <tr><td>🤝 Altruism</td><td>Guilds, Gifting, Collaborative Missions, Charity Mechanics, Mentoring</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">🎨 Design Principle: The Cocktail Rule</div>
+    No single mechanic works for every learner. Sententia teaches you to design a <strong>"cocktail"</strong> of mechanics that serves all player types in your audience simultaneously — achievers get badges, socialisers get guilds, competitors get leaderboards, explorers get unlockable content.
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="show(3)">← Quest 3</button>
+    <button class="btn primary" onclick="show(5)">Quest 5: Design →</button>
+  </div>
+</div>
+
+<!-- ============================== SECTION 5: DESIGN ============================== -->
+<div class="section" id="s5">
+  <div class="level-header">
+    <div class="level-badge l2">L2</div>
+    <div>
+      <div class="section-label">Quest 5 · Level 1 → Level 2</div>
+      <h1 class="section-title">Design the <em style="color:var(--gold)">Experience</em></h1>
+    </div>
+  </div>
+  <p class="section-intro">Now you bring everything together — objectives, player personas, story, and mechanics — into an actual design. Sententia takes you from a high-level overview (Level 1) to a detailed low-resolution prototype (Level 2).</p>
+
+  <h2>The Gamification Design Document</h2>
+  <p>Sententia provides a <strong>Gamification Design Document</strong> template — a reusable blueprint that captures every decision before you build anything. Think of it as the "game script" that any developer, content creator, or SME can execute from.</p>
+
+  <div class="callout">
+    <div class="callout-title">📄 What's in a Gamification Design Document</div>
+    <ul>
+      <li>Business Objectives & Key Results</li>
+      <li>Learner Personas (1–3 profiles)</li>
+      <li>Narrative theme, setting, and character roles</li>
+      <li>Full list of selected game mechanics with rationale</li>
+      <li>Learning objectives mapped to game elements</li>
+      <li>Player Journey Map (what learners experience step by step)</li>
+      <li>Virtual economy design (currency, rewards, costs)</li>
+      <li>UX/UI style guide and aesthetic direction</li>
+      <li>Technology requirements (tools, platforms)</li>
+      <li>Evaluation framework (how you measure success)</li>
+    </ul>
+  </div>
+
+  <h2>Player Journey Mapping</h2>
+  <p>A <strong>Player Journey Map</strong> traces the emotional and functional experience of your learner from first encounter to programme completion. It's the gamification equivalent of a customer journey map — but it tracks engagement, not purchase intent.</p>
+
+  <div class="quest-step" onclick="toggleQuest(this)">
+    <div class="quest-num">1</div>
+    <div class="quest-content">
+      <div class="quest-header">
+        <div><div class="quest-label">Phase</div><div class="quest-title">Discovery & Onboarding</div></div>
+        <span class="quest-chevron">⌄</span>
+      </div>
+      <div class="quest-body">
+        The learner's first encounter. Design for immediate engagement: clear entry narrative, character setup, first small win within minutes. The onboarding experience sets the emotional tone for everything that follows. Key question: "What does success feel like in the first 5 minutes?"
+      </div>
+    </div>
+  </div>
+
+  <div class="quest-step" onclick="toggleQuest(this)">
+    <div class="quest-num">2</div>
+    <div class="quest-content">
+      <div class="quest-header">
+        <div><div class="quest-label">Phase</div><div class="quest-title">Rising Challenge</div></div>
+        <span class="quest-chevron">⌄</span>
+      </div>
+      <div class="quest-body">
+        Difficulty and complexity increase gradually. Sententia teaches the concept of <strong>Flow State</strong> — the zone between too easy (boredom) and too hard (anxiety). Your game mechanics must continuously recalibrate this balance through adaptive challenges and scaffolded progression.
+      </div>
+    </div>
+  </div>
+
+  <div class="quest-step" onclick="toggleQuest(this)">
+    <div class="quest-num">3</div>
+    <div class="quest-content">
+      <div class="quest-header">
+        <div><div class="quest-label">Phase</div><div class="quest-title">Peak Experience</div></div>
+        <span class="quest-chevron">⌄</span>
+      </div>
+      <div class="quest-body">
+        The emotional climax. A boss challenge, a team mission, a high-stakes scenario. This is where the deepest learning happens — through challenge, failure, recovery, and mastery. Design your most powerful mechanics here.
+      </div>
+    </div>
+  </div>
+
+  <div class="quest-step" onclick="toggleQuest(this)">
+    <div class="quest-num">4</div>
+    <div class="quest-content">
+      <div class="quest-header">
+        <div><div class="quest-label">Phase</div><div class="quest-title">Resolution & Celebration</div></div>
+        <span class="quest-chevron">⌄</span>
+      </div>
+      <div class="quest-body">
+        Completion must feel earned and celebrated. Certificates, final badges, leaderboard reveal, narrative resolution. The ending is as important as the beginning — it's what learners remember and talk about.
+      </div>
+    </div>
+  </div>
+
+  <h2>UX/UI for Gamified Learning</h2>
+  <p>Sententia dedicates significant time to <strong>actionable techniques for intuitive and friendly UX/UI design</strong> — because a beautifully designed gamification system that's confusing to navigate will fail.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">🧭</div>
+      <div class="card-title">Intuitive Navigation</div>
+      <div class="card-body">Players should always know: Where am I? What should I do next? How am I doing? These three questions must be answerable at a glance — through progress bars, maps, notifications, and dashboards.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎨</div>
+      <div class="card-title">Aesthetic Coherence</div>
+      <div class="card-body">Every visual element (font, colour, icon, illustration) should reinforce the narrative world. Aesthetic inconsistency breaks immersion and signals low quality — killing the Magic Circle.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📱</div>
+      <div class="card-title">Accessibility</div>
+      <div class="card-body">Gamification must work for all players. Consider mobile vs desktop, connectivity constraints, language, and disability access. A great game mechanic that only works in ideal conditions is a failed design.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔁</div>
+      <div class="card-title">Feedback Design</div>
+      <div class="card-body">Every action should trigger an immediate, clear response. Points ping, progress bars fill, messages confirm. Delayed or absent feedback breaks the engagement loop — the learner disconnects.</div>
+    </div>
+  </div>
+
+  <h2>Low-Resolution Prototype (Level 2 Output)</h2>
+  <p>At Level 2, you don't build a finished product. You build a <strong>low-res prototype</strong> — often using paper, sticky notes, cards, or basic slides — and then <strong>playtested by at least 3 people</strong>. Usability testing at this stage saves enormous time and money later.</p>
+
+  <div class="callout teal">
+    <div class="callout-title">🧪 Usability Testing Checklist</div>
+    <ul>
+      <li>Can players understand the objective without explanation?</li>
+      <li>Do the game mechanics feel rewarding, not punishing?</li>
+      <li>Is the difficulty appropriately challenging (not boring, not overwhelming)?</li>
+      <li>Does the narrative feel coherent and engaging?</li>
+      <li>Do players know when they've succeeded?</li>
+      <li>Would players want to continue? (The "one more round" test)</li>
+    </ul>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="show(4)">← Quest 4</button>
+    <button class="btn primary" onclick="show(6)">Level 2: Psychology →</button>
+  </div>
+</div>
+
+<!-- ============================== SECTION 6: PSYCHOLOGY ============================== -->
+<div class="section" id="s6">
+  <div class="level-header">
+    <div class="level-badge l2">L2</div>
+    <div>
+      <div class="section-label">Level 2 Deep Dive</div>
+      <h1 class="section-title">Behavioural <em style="color:var(--gold)">Psychology</em></h1>
+    </div>
+  </div>
+  <p class="section-intro">Level 2 is where Sententia goes beneath the surface. The psychology behind WHY gamification works — and how to apply it deliberately in your designs. This is the intellectual heart of the programme.</p>
+
+  <h2>Self-Determination Theory (SDT)</h2>
+  <p>The most important psychological framework in Sententia's curriculum. SDT, developed by Deci & Ryan, identifies the three core needs that drive intrinsic motivation. Gamification works best when it serves all three.</p>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-icon">🎮</div>
+      <div class="card-title">Autonomy</div>
+      <div class="card-body">Feeling of choice and control. Design: non-linear paths, player choices, optional challenges, customisation options. Never force — invite.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💪</div>
+      <div class="card-title">Mastery</div>
+      <div class="card-body">Feeling of growing competence. Design: skill trees, progressive difficulty, visible improvement metrics, mastery badges, feedback on growth.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <div class="card-title">Relatedness</div>
+      <div class="card-body">Feeling of connection to others. Design: guilds, collaboration mechanics, social feeds, team challenges, shared goals and victories.</div>
+    </div>
+  </div>
+
+  <div class="callout lavender">
+    <div class="callout-title">⚠️ The Extrinsic Motivation Trap</div>
+    Points and badges are <strong>extrinsic motivators</strong>. Research (Deci, 1971) shows that adding extrinsic rewards to already-intrinsically-motivated tasks can <em>reduce</em> intrinsic motivation. Sententia teaches you to use extrinsic mechanics as <strong>onboarding scaffolds</strong> — to get people started — while building intrinsic motivation through autonomy, mastery, and relatedness for sustained engagement.
+  </div>
+
+  <h2>The Psychology of Fun</h2>
+  <p>Sententia draws on <strong>Nicole Lazzaro's 4 Keys to Fun</strong> — a research model from game design that identifies four distinct emotional experiences that make games enjoyable. Your gamified programme should deliver at least two of these.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">🔥</div>
+      <div class="card-title">Hard Fun (Fiero)</div>
+      <div class="card-body">The thrill of overcoming a difficult challenge. The Italian "fiero" — pride after struggle. Design: hard challenges, boss moments, earned achievements. This is the most memorable kind of fun.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">😌</div>
+      <div class="card-title">Easy Fun (Curiosity)</div>
+      <div class="card-body">Exploration, wonder, and discovery. The joy of not knowing what's next. Design: unlockable content, Easter eggs, branching storylines, mystery rewards.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">😄</div>
+      <div class="card-title">Serious Fun (Relaxation)</div>
+      <div class="card-body">The satisfaction of a repetitive, meditative activity done well. Design: practice modes, collection mechanics, routine quests that build habits.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎉</div>
+      <div class="card-title">People Fun (Fellowship)</div>
+      <div class="card-body">The joy of playing WITH others — competing, cooperating, laughing. Design: social mechanics, team challenges, in-game communication, shared victories.</div>
+    </div>
+  </div>
+
+  <h2>Feedback Loops & Engagement Triggers</h2>
+  <p>Games are essentially systems of <strong>feedback loops</strong>. Sententia teaches two types:</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">🔄</div>
+      <div class="card-title">Positive Feedback Loop</div>
+      <div class="card-body">Success leads to rewards, rewards enable more success. Creates momentum and confidence. Example: early "easy wins" that onboard learners and build self-efficacy. Risk: can make the game too easy.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚖️</div>
+      <div class="card-title">Balancing Feedback Loop</div>
+      <div class="card-body">Success is met with increasing challenge — keeping difficulty calibrated to ability. Creates the Flow State. Example: adaptive difficulty, enemy scaling, progressive challenge tiers.</div>
+    </div>
+  </div>
+
+  <h2>Engagement Triggers</h2>
+  <p>Borrowed from BJ Fogg's Behaviour Model: a behaviour happens when <strong>Motivation + Ability + Trigger</strong> align at the same moment. Sententia teaches you to design for all three.</p>
+
+  <table class="compare-table">
+    <thead><tr><th>Element</th><th>Definition</th><th>Game Mechanic Example</th></tr></thead>
+    <tbody>
+      <tr><td>Motivation</td><td>The desire to act (intrinsic or extrinsic)</td><td>Leaderboard visibility, reward scarcity</td></tr>
+      <tr><td>Ability</td><td>The capacity to act easily right now</td><td>Simple first quest, mobile-friendly access</td></tr>
+      <tr><td>Trigger</td><td>The cue that says "do it now"</td><td>Email notification, timer countdown, social challenge</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Motivation Interviews (Level 2 Technique)</h2>
+  <p>At Level 2, learners conduct <strong>Motivational Interviews</strong> — structured conversations with actual members of the target audience to surface the <em>real</em> reasons they engage (or don't) with training. This ethnographic approach grounds your design in truth, not assumptions.</p>
+
+  <div class="callout green">
+    <div class="callout-title">🎙️ Key Questions in a Motivational Interview</div>
+    <ul>
+      <li>"What part of your job feels most like a game to you, and why?"</li>
+      <li>"When was the last time training actually changed how you work?"</li>
+      <li>"What would make you WANT to do more training on your own time?"</li>
+      <li>"What reward would genuinely excite you?" (then listen for the why)</li>
+    </ul>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="show(5)">← Quest 5</button>
+    <button class="btn primary" onclick="show(7)">Level 3: ROI & Deploy →</button>
+  </div>
+</div>
+
+<!-- ============================== SECTION 7: ROI & DEPLOY ============================== -->
+<div class="section" id="s7">
+  <div class="level-header">
+    <div class="level-badge l3">L3</div>
+    <div>
+      <div class="section-label">Level 3 · Master Craftsman</div>
+      <h1 class="section-title">ROI, Deploy <em style="color:var(--gold)">& Measure</em></h1>
+    </div>
+  </div>
+  <p class="section-intro">Level 3 is where you stop designing and start delivering. You build a Minimum Viable Product, deploy it to a real audience of at least 20 people, and measure actual results. This is professional-grade gamification practice.</p>
+
+  <h2>Virtual Economy Design</h2>
+  <p>A <strong>virtual economy</strong> is the system of earning, spending, and managing in-game resources. Poorly designed virtual economies are the most common cause of gamification failure — they create perverse incentives, inflation, or "grinding" (meaningless repetitive behaviour).</p>
+
+  <div class="callout">
+    <div class="callout-title">💰 Virtual Economy Components</div>
+    <ul>
+      <li><strong>Currency:</strong> What learners earn (points, coins, gems). Define the "exchange rate" between actions and rewards.</li>
+      <li><strong>Earning Mechanisms:</strong> Which behaviours generate currency? (completing modules, helping peers, streaks)</li>
+      <li><strong>Spending Mechanisms:</strong> What can currency buy? (unlocks, customisation, boosts, real-world prizes)</li>
+      <li><strong>Sinks:</strong> Ways to remove currency from the system (optional challenge bets, premium items) to prevent inflation</li>
+      <li><strong>Badging:</strong> Non-fungible recognition markers. Unlike currency, badges are permanent status symbols</li>
+      <li><strong>Tiers:</strong> Membership levels (Bronze → Silver → Gold → Platinum) with associated privileges and visibility</li>
+    </ul>
+  </div>
+
+  <h2>The ROI Framework</h2>
+  <p>Sententia aligns with the <strong>Kirkpatrick Model</strong> (extended by Phillips) for measuring training effectiveness. At Level 3, you must design your evaluation plan <em>before</em> deployment — not as an afterthought.</p>
+
+  <div class="roi-steps">
+    <div class="roi-step">
+      <div>
+        <div class="roi-step-title">Level 1: Reaction</div>
+        <div class="roi-step-body">Did learners enjoy it? Engagement surveys, NPS scores, emotional check-ins during the experience. Game mechanic: satisfaction ratings, completion of optional activities as proxy for enjoyment.</div>
+      </div>
+    </div>
+    <div class="roi-step">
+      <div>
+        <div class="roi-step-title">Level 2: Learning</div>
+        <div class="roi-step-body">Did knowledge/skills increase? Pre/post assessments, scenario performance scores, badge achievement rates. The gap between pre- and post-assessment scores is your learning delta.</div>
+      </div>
+    </div>
+    <div class="roi-step">
+      <div>
+        <div class="roi-step-title">Level 3: Behaviour</div>
+        <div class="roi-step-body">Are Required Behaviours now matching Actual Behaviours? Manager observations, performance data, 360 feedback 30/60/90 days post-training. This is the most important measure for most L&D programmes.</div>
+      </div>
+    </div>
+    <div class="roi-step">
+      <div>
+        <div class="roi-step-title">Level 4: Results</div>
+        <div class="roi-step-body">Did business metrics improve? Reduction in incidents, increase in sales, lower attrition, improved NPS. Tie directly back to the business objectives defined in Quest 1.</div>
+      </div>
+    </div>
+    <div class="roi-step">
+      <div>
+        <div class="roi-step-title">Level 5: ROI (Phillips)</div>
+        <div class="roi-step-body">Quantify financial return: (Programme Benefits − Programme Costs) ÷ Programme Costs × 100%. Sententia teaches you to build the ROI framework into your design document upfront — so you know what data to collect from day one.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>The Communications Strategy</h2>
+  <p>One of the most overlooked elements. Great gamification fails when people don't know it exists, don't understand how to participate, or feel surprised by a change to their training. Sententia requires a full <strong>roll-out communications plan</strong>.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">📣</div>
+      <div class="card-title">Pre-Launch</div>
+      <div class="card-body">Build anticipation. Teaser campaigns, "what's coming" hints. Get manager buy-in BEFORE launch — they will either champion or undermine the programme. Brief leadership. Set expectations.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🚀</div>
+      <div class="card-title">Launch</div>
+      <div class="card-body">Create a moment. Don't just "turn it on." Host a live kickoff, send a narrative-aligned launch message, create the first game event together. The launch experience sets the programme's credibility.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔄</div>
+      <div class="card-title">Ongoing Engagement</div>
+      <div class="card-body">Scheduled nudges, leaderboard reveals, new content drops, seasonal events. Gamification programmes die in month 2 if there's no planned engagement strategy. Design a 12-week calendar.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Reporting</div>
+      <div class="card-body">Monthly data reports to stakeholders — framed in business language, not L&D jargon. Show the required vs actual behaviour gap closing. Make ROI visible and celebrated.</div>
+    </div>
+  </div>
+
+  <h2>Minimum Viable Product (MVP) Requirements</h2>
+  <p>The Level 3 certification requires you to deploy an <strong>MVP</strong> — not a fully polished product, but a working prototype that can generate real data from real learners.</p>
+
+  <div class="callout green">
+    <div class="callout-title">✅ MVP Checklist (Sententia Standard)</div>
+    <ul>
+      <li>Deployed to a minimum of 20 real learners (not test accounts)</li>
+      <li>Includes at least the core game mechanics from your design document</li>
+      <li>Has a functioning evaluation mechanism (data is being captured)</li>
+      <li>The narrative/story is present and coherent</li>
+      <li>Learner feedback has been collected and documented</li>
+      <li>At least one full iteration cycle has been completed (deploy → measure → refine)</li>
+    </ul>
+  </div>
+
+  <h2>Recertification (Maintaining Master Craftsman Status)</h2>
+  <p>Once you've earned Level 3, you must accumulate <strong>60 recertification points every 2 years</strong> to maintain your credential — through continued professional development, presentations, publications, or new gamification projects.</p>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="show(6)">← Level 2</button>
+    <button class="btn primary" onclick="show(8)">Test Yourself →</button>
+  </div>
+</div>
+
+<!-- ============================== SECTION 8: QUIZ ============================== -->
+<div class="section" id="s8">
+  <div class="section-label">Final Module · Knowledge Check</div>
+  <h1 class="section-title">Test <em style="color:var(--gold)">Yourself</em></h1>
+  <p class="section-intro">10 questions covering the full Sententia curriculum. No certificates (that's what the real course is for 😄) — but this will show you what you've absorbed.</p>
+
+  <div id="quiz-container"></div>
+
+  <div id="quiz-score" style="display:none; text-align:center; margin-top:30px;">
+    <div style="font-family:'Playfair Display',serif; font-size:48px; font-weight:900; color:var(--gold);" id="score-num"></div>
+    <div style="color:var(--muted); margin:8px 0 20px; font-size:14px;">questions correct</div>
+    <div id="score-feedback" style="font-size:15px; color:var(--text);"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="show(7)">← Level 3</button>
+    <button class="btn primary" onclick="resetQuiz()">Reset Quiz</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+const sections = document.querySelectorAll('.section');
+const navBtns = document.querySelectorAll('.nav-btn');
+const progress = document.getElementById('progress');
+let visited = new Set([0]);
+
+function show(i) {
+  sections.forEach(s => s.classList.remove('active'));
+  navBtns.forEach(b => b.classList.remove('active'));
+  sections[i].classList.add('active');
+  navBtns[i].classList.add('active');
+  visited.add(i);
+  progress.style.width = (visited.size / sections.length * 100) + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleQuest(el) {
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.quest-step.open').forEach(s => s.classList.remove('open'));
+  if (!wasOpen) el.classList.add('open');
+}
+
+// QUIZ
+const questions = [
+  {
+    q: "What is Sententia's definition of gamification?",
+    opts: [
+      "Making everything into a game with points and leaderboards",
+      "Motivational design — using game elements in a non-game context to increase engagement",
+      "Building serious games for corporate training",
+      "Adding badges to eLearning modules"
+    ],
+    correct: 1,
+    feedback: "Correct! Sententia defines gamification as 'motivational design' — deliberately NOT just adding PBL (points, badges, leaderboards)."
+  },
+  {
+    q: "How many steps are in Sententia's 'Game the System™' model?",
+    opts: ["3", "4", "5", "7"],
+    correct: 2,
+    feedback: "5 Quests: Objectives → Players → Story → Mechanics → Design Experience."
+  },
+  {
+    q: "Which of the following is NOT one of Sententia's 5 core human desires?",
+    opts: ["Achievement", "Status", "Curiosity", "Altruism"],
+    correct: 2,
+    feedback: "Correct! The 5 desires are: Achievement, Status, Self-Expression, Competition, and Altruism. Curiosity is one of the 16 Reiss motivators — a different framework."
+  },
+  {
+    q: "What is the 'Magic Circle' in gamification design?",
+    opts: [
+      "A visual element showing game mechanics in a circle diagram",
+      "The psychological boundary players cross when they become immersed in the game world",
+      "A team collaboration technique from game design",
+      "A circular feedback loop between learner and system"
+    ],
+    correct: 1,
+    feedback: "The Magic Circle is the immersive 'world' your narrative creates. When learners cross this boundary, they suspend disbelief and become emotionally engaged."
+  },
+  {
+    q: "According to Self-Determination Theory (SDT), intrinsic motivation is driven by:",
+    opts: [
+      "Points, badges, and leaderboards",
+      "Salary increases and external praise",
+      "Autonomy, Mastery, and Relatedness",
+      "Competition, scarcity, and chance"
+    ],
+    correct: 2,
+    feedback: "Deci & Ryan's SDT identifies the three innate psychological needs: Autonomy (choice), Mastery (competence), and Relatedness (connection)."
+  },
+  {
+    q: "The Reiss Profile, introduced at Level 2, identifies how many core motivators?",
+    opts: ["5", "10", "16", "21"],
+    correct: 2,
+    feedback: "The Reiss Profile has 16 basic motivators — including Power, Curiosity, Status, Independence, Social Contact, Honor, and more."
+  },
+  {
+    q: "In Sententia's ROI framework, 'Required Behaviours minus Actual Behaviours' equals:",
+    opts: [
+      "The ROI percentage",
+      "The learning delta",
+      "The design challenge your gamification must solve",
+      "The Kirkpatrick Level 4 result"
+    ],
+    correct: 2,
+    feedback: "This behaviour gap IS your design brief. Your gamification mechanics must close this specific gap — which is why you measure it before designing anything."
+  },
+  {
+    q: "Which game mechanic is BEST matched to the human desire for Self-Expression?",
+    opts: [
+      "Leaderboards",
+      "Timers and countdowns",
+      "Avatar customisation and inventory",
+      "Boss challenges"
+    ],
+    correct: 2,
+    feedback: "Self-Expression is served by mechanics that let learners personalise their identity: avatars, custom profiles, item crafting, and aesthetic choices."
+  },
+  {
+    q: "For the Level 3 Master Craftsman certification, your MVP must be deployed to:",
+    opts: [
+      "At least 5 colleagues for testing",
+      "A minimum of 20 real learners",
+      "Your entire organisation",
+      "At least 3 external clients"
+    ],
+    correct: 1,
+    feedback: "Level 3 requires deployment to a MINIMUM of 20 real learners — not just playtest participants. Real data from real deployment is the standard."
+  },
+  {
+    q: "Which of Lazzaro's 4 Keys to Fun describes 'the thrill of overcoming a difficult challenge'?",
+    opts: ["Easy Fun (Curiosity)", "People Fun (Fellowship)", "Serious Fun (Relaxation)", "Hard Fun (Fiero)"],
+    correct: 3,
+    feedback: "'Fiero' is the Italian word for pride. Hard Fun is the most memorable type — earned through struggle. It's what makes achievements feel genuinely meaningful."
+  }
+];
+
+let answered = {};
+let score = 0;
+
+function buildQuiz() {
+  const c = document.getElementById('quiz-container');
+  c.innerHTML = '';
+  answered = {};
+  score = 0;
+  document.getElementById('quiz-score').style.display = 'none';
+
+  questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-wrap';
+    div.style.marginBottom = '32px';
+    div.style.padding = '24px';
+    div.style.background = 'var(--surface)';
+    div.style.border = '1px solid var(--border)';
+    div.style.borderRadius = '8px';
+
+    div.innerHTML = `
+      <div class="quiz-q">${i+1}. ${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts.map((o, j) => `<button class="quiz-opt" onclick="answer(${i}, ${j})" id="q${i}o${j}">${o}</button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="q${i}feedback"></div>
+    `;
+    c.appendChild(div);
+  });
+}
+
+function answer(qi, oi) {
+  if (answered[qi] !== undefined) return;
+  answered[qi] = oi;
+  const q = questions[qi];
+  const opts = document.querySelectorAll(`[id^="q${qi}o"]`);
+  opts.forEach((btn, j) => {
+    btn.disabled = true;
+    if (j === q.correct) btn.classList.add('correct');
+    else if (j === oi) btn.classList.add('wrong');
+  });
+  const fb = document.getElementById(`q${qi}feedback`);
+  const correct = oi === q.correct;
+  if (correct) score++;
+  fb.textContent = (correct ? '✓ ' : '✗ ') + q.feedback;
+  fb.className = 'quiz-feedback show ' + (correct ? 'correct' : 'wrong');
+
+  if (Object.keys(answered).length === questions.length) {
+    setTimeout(showScore, 500);
+  }
+}
+
+function showScore() {
+  const el = document.getElementById('quiz-score');
+  el.style.display = 'block';
+  document.getElementById('score-num').textContent = `${score}/${questions.length}`;
+  const pct = score / questions.length;
+  let msg = '';
+  if (pct === 1) msg = '🏆 Perfect score. You ARE the Master Craftsman.';
+  else if (pct >= 0.8) msg = '🥇 Journeyman-level knowledge. The real course awaits!';
+  else if (pct >= 0.6) msg = '⚔️ Surveyor foundations are solid. Keep reviewing.';
+  else msg = '📖 Good start! Revisit the earlier modules and try again.';
+  document.getElementById('score-feedback').textContent = msg;
+}
+
+function resetQuiz() { buildQuiz(); }
+
+buildQuiz();
+</script>
+</body>
+</html>
